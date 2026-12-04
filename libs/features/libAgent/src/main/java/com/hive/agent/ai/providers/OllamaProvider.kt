@@ -5,6 +5,7 @@ package com.hive.agent.ai.providers
 
 import com.hive.agent.config.ConfigAgentModels
 import com.hive.agent.utils.AgentToolCallUtils
+import com.hive.agent.utils.OpenAiToolNameCodec
 import com.hive.plugin.agent.ProviderInfo
 import com.hive.plugin.agent.ModelCapabilities
 import com.hive.plugin.agent.ModelInfo
@@ -177,7 +178,7 @@ class OllamaProvider : AbstractChatProvider() {
                                     id = toolCall.id,
                                     type = toolCall.type,
                                     function = OllamaFunctionCall(
-                                        name = toolCall.function.name,
+                                        name = OpenAiToolNameCodec.encode(toolCall.function.name),
                                         arguments = GsonHelper.getInstance().toJson(toolCall.function.arguments)
                                     )
                                 )

@@ -5,6 +5,7 @@ package com.hive.agent.ai
 
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import com.hive.agent.utils.OpenAiToolNameCodec
 import com.hive.plugin.agent.model.FunctionCall
 import com.hive.plugin.agent.model.ToolCall
 import com.hive.utils.debug.DLog
@@ -119,7 +120,7 @@ class StreamToolCallAccumulator(private val logTag: String) {
             id = finalId,
             type = type,
             function = FunctionCall(
-                name = resolvedName,
+                name = OpenAiToolNameCodec.decode(resolvedName),
                 arguments = argumentsJson ?: JsonObject()
             )
         )

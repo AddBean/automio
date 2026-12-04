@@ -15,7 +15,11 @@ object AgentToolMapping {
         return tools?.map { toolDef ->
             createDef(
                 toolDef.type,
-                createFunc(toolDef.function.name, toolDef.function.description, toolDef.function.parameters)
+                createFunc(
+                    OpenAiToolNameCodec.encode(toolDef.function.name),
+                    toolDef.function.description,
+                    toolDef.function.parameters
+                )
             )
         }
     }

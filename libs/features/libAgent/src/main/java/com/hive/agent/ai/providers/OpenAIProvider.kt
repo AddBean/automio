@@ -8,6 +8,7 @@ import com.hive.agent.ai.ReasoningReplayHelper
 import com.hive.agent.ai.ReasoningResponseNormalizer
 import com.hive.agent.config.ConfigAgentModels
 import com.hive.agent.utils.AgentToolCallUtils
+import com.hive.agent.utils.OpenAiToolNameCodec
 import com.hive.plugin.agent.ModelCapabilities
 import com.hive.plugin.agent.ModelInfo
 import com.hive.plugin.agent.ModelType
@@ -128,7 +129,7 @@ open class OpenAIProvider : AbstractChatProvider() {
                     addProperty("id", toolCall.id)
                     addProperty("type", toolCall.type)
                     add("function", JsonObject().apply {
-                        addProperty("name", toolCall.function.name)
+                        addProperty("name", OpenAiToolNameCodec.encode(toolCall.function.name))
                         addProperty(
                             "arguments",
                             GsonHelper.getInstance().toJson(toolCall.function.arguments)

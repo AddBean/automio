@@ -6,11 +6,15 @@ package com.hive.agent.ai.providers
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.hive.plugin.agent.model.AttachmentType
+import com.hive.agent.utils.AgentToolMapping
+import com.hive.agent.utils.OpenAiToolNameCodec
 import com.hive.plugin.agent.model.ChatAttachment
 import com.hive.plugin.agent.model.ChatMessage
 import com.hive.plugin.agent.model.FunctionCall
+import com.hive.plugin.agent.model.FunctionDefinition
 import com.hive.plugin.agent.model.MessageRole
 import com.hive.plugin.agent.model.ToolCall
+import com.hive.plugin.agent.model.ToolDefinition
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -137,6 +141,56 @@ class OpenAIProviderTest {
         }
     }
 
+    @Test
+    fun `tool names are encoded for openai compatible requests`() = runBlocking {
+        val mappedTools = AgentToolMapping.map(
+            listOf(
+                ToolDefinition(
+                    function = FunctionDefinition(
+                        name = "buildin.click",
+                        description = "click",
+                        parameters = JsonObject()
+                    )
+                )
+            ),
+            createDef = { type, func -> provider.createToolDefinitionPublic(type, func) },
+            createFunc = { name, desc, params ->
+                provider.createFunctionDefinitionPublic(name, desc, params)
+            }
+        )
+        val request = provider.buildRequest(
+            model = "custom-model",
+            messages = listOf(
+                ChatMessage(
+                    role = MessageRole.ASSISTANT,
+                    content = null,
+                    toolCalls = listOf(
+                        ToolCall(
+                            id = "call_1",
+                            function = FunctionCall("buildin.click", JsonObject())
+                        )
+                    )
+                )
+            ),
+            temperature = 0.7f,
+            maxTokens = 100,
+            stream = false,
+            tools = mappedTools
+        )
+
+        val root = JsonParser().parse(request).asJsonObject
+        val tools = root["tools"].asJsonArray
+        val functionName = tools[0].asJsonObject["function"].asJsonObject["name"].asString
+        val historyName = root["messages"].asJsonArray[0].asJsonObject["tool_calls"]
+            .asJsonArray[0].asJsonObject["function"].asJsonObject["name"].asString
+        val expected = OpenAiToolNameCodec.encode("buildin.click")
+
+        assertEquals(expected, functionName)
+        assertEquals(expected, historyName)
+        assertFalse(functionName.contains('.'))
+        assertEquals("buildin.click", OpenAiToolNameCodec.decode(functionName))
+    }
+
     private class TestOpenAIProvider : OpenAIProvider() {
         override fun getProviderInfo(): com.hive.plugin.agent.ProviderInfo =
             com.hive.plugin.agent.ProviderInfo(
@@ -152,6 +206,15 @@ class OpenAIProviderTest {
                 apiUrl = "https://api.openai.com/v1",
                 sortIndex = 1
             )
+
+        fun createToolDefinitionPublic(type: String, func: Any): Any =
+            createToolDefinition(type, func)
+
+        fun createFunctionDefinitionPublic(
+            name: String,
+            desc: String,
+            params: JsonObject
+        ): Any = createFunctionDefinition(name, desc, params)
 
         suspend fun buildRequest(
             model: String,

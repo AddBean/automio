@@ -8,6 +8,7 @@ import com.hive.agent.ai.ReasoningReplayHelper
 import com.hive.agent.ai.ReasoningResponseNormalizer
 import com.hive.agent.config.ConfigAgentModels
 import com.hive.agent.utils.AgentToolCallUtils
+import com.hive.agent.utils.OpenAiToolNameCodec
 import com.hive.plugin.agent.ProviderInfo
 import com.hive.plugin.agent.ModelCapabilities
 import com.hive.plugin.agent.ModelInfo
@@ -227,7 +228,7 @@ open class DeepSeekProvider : AbstractChatProvider() {
                                     id = toolCall.id,
                                     type = toolCall.type,
                                     function = DeepSeekFunctionCall(
-                                        name = toolCall.function.name,
+                                        name = OpenAiToolNameCodec.encode(toolCall.function.name),
                                         arguments = GsonHelper.getInstance().toJson(toolCall.function.arguments)
                                     )
                                 )

@@ -37,7 +37,7 @@ object AgentToolCallUtils {
             id = id,
             type = type,
             function = FunctionCall(
-                name = functionName,
+                name = OpenAiToolNameCodec.decode(functionName),
                 arguments = argumentsJson ?: JsonObject()
             )
         )
