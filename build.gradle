@@ -5,19 +5,32 @@ apply from: "./libs/config.gradle"
 apply from: "./publish.gradle"
 
 buildscript {
+    // CI 优先官方源；本机优先阿里云。buildscript 先求值，判断必须写在块内。
+    def preferOfficialMaven = (System.getenv("CI") == "true") || (System.getenv("GITHUB_ACTIONS") == "true")
     ext.kotlin_version = '2.2.10'
     ext.gradle_tools_version = '9.0.0'
     repositories {
         mavenLocal()
-        // Prefer Aliyun: dl.google.com often times out in CN networks
-        maven { url 'https://maven.aliyun.com/repository/google/' }
-        maven { url 'https://maven.aliyun.com/repository/public/' }
-        maven { url 'https://maven.aliyun.com/repository/central/' }
-        maven { url 'https://repo1.maven.org/maven2/' }
-        mavenCentral()
-        maven { url "https://raw.githubusercontent.com/AddBean/commonLib/main/android" }
-        maven { url "https://jitpack.io/" }
-        google()
+        if (preferOfficialMaven) {
+            google()
+            mavenCentral()
+            maven { url 'https://repo1.maven.org/maven2/' }
+            maven { url "https://jitpack.io/" }
+            maven { url "https://raw.githubusercontent.com/AddBean/commonLib/main/android" }
+            maven { url 'https://maven.aliyun.com/repository/google/' }
+            maven { url 'https://maven.aliyun.com/repository/public/' }
+            maven { url 'https://maven.aliyun.com/repository/central/' }
+        } else {
+            // Prefer Aliyun: dl.google.com often times out in CN networks
+            maven { url 'https://maven.aliyun.com/repository/google/' }
+            maven { url 'https://maven.aliyun.com/repository/public/' }
+            maven { url 'https://maven.aliyun.com/repository/central/' }
+            maven { url 'https://repo1.maven.org/maven2/' }
+            mavenCentral()
+            maven { url "https://raw.githubusercontent.com/AddBean/commonLib/main/android" }
+            maven { url "https://jitpack.io/" }
+            google()
+        }
     }
     dependencies {
         classpath "com.android.tools.build:gradle:$gradle_tools_version"
@@ -29,17 +42,30 @@ buildscript {
 }
 
 allprojects {
+    // 避免阿里云 502 时禁用 repository，连带 Chaquopy 等依赖下载失败
+    def preferOfficialMaven = (System.getenv("CI") == "true") || (System.getenv("GITHUB_ACTIONS") == "true")
     repositories {
-        // Prefer Aliyun: dl.google.com often times out in CN networks
-        maven { url 'https://maven.aliyun.com/repository/google/' }
-        maven { url 'https://maven.aliyun.com/repository/public/' }
-        maven { url 'https://maven.aliyun.com/repository/central/' }
-        maven { url 'https://repo1.maven.org/maven2' }
-        mavenCentral()
         //mavenLocal()
-        maven { url "https://jitpack.io/" }
-        maven { url "https://raw.githubusercontent.com/AddBean/commonLib/main/android" }
-        google()
+        if (preferOfficialMaven) {
+            google()
+            mavenCentral()
+            maven { url 'https://repo1.maven.org/maven2/' }
+            maven { url "https://jitpack.io/" }
+            maven { url "https://raw.githubusercontent.com/AddBean/commonLib/main/android" }
+            maven { url 'https://maven.aliyun.com/repository/google/' }
+            maven { url 'https://maven.aliyun.com/repository/public/' }
+            maven { url 'https://maven.aliyun.com/repository/central/' }
+        } else {
+            // Prefer Aliyun: dl.google.com often times out in CN networks
+            maven { url 'https://maven.aliyun.com/repository/google/' }
+            maven { url 'https://maven.aliyun.com/repository/public/' }
+            maven { url 'https://maven.aliyun.com/repository/central/' }
+            maven { url 'https://repo1.maven.org/maven2' }
+            mavenCentral()
+            maven { url "https://jitpack.io/" }
+            maven { url "https://raw.githubusercontent.com/AddBean/commonLib/main/android" }
+            google()
+        }
     }
 }
 

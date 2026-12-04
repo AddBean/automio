@@ -16,6 +16,11 @@ jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    env:
+      # Chaquopy / NDK 产物较大，避免默认 15s 超时；CI 走官方 Maven（见 build.gradle）
+      GRADLE_OPTS: >-
+        -Dorg.gradle.internal.http.connectionTimeout=120000
+        -Dorg.gradle.internal.http.socketTimeout=120000
     steps:
       - name: Checkout
         uses: actions/checkout@v4
